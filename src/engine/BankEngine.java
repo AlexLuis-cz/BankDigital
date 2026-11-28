@@ -1,5 +1,7 @@
 package engine;
 
+import exceptions.ErrorCreatingAccountException;
+import exceptions.UserFoundedException;
 import model.Conta;
 import service.AuthService;
 import service.DepositService;
@@ -21,12 +23,45 @@ public class BankEngine {
 
         switch (esc) {
             case 1:
-                AUTH_SERVICE.loginRequest();
+                try {
+                    System.out.print("Email:");
+                    String email = InputUtil.readString();
+
+                    System.out.print("Senha:");
+                    String senha = InputUtil.readString();
+
+                    Conta conta = AUTH_SERVICE.loginRequest(email, senha);
+                    menuBank(conta);
+                } catch (UserFoundedException e) {
+                    System.out.println(e.getMessage());
+                } catch (Exception e) {
+                    System.out.println("unexpected error:" + e.getMessage());
+                }
+                menu();
                 break;
             case 2:
-                AUTH_SERVICE.criarConta();
+                try {
+                    System.out.print("Nome:");
+                    String nome = InputUtil.readString();
+
+                    System.out.print("Email:");
+                    String email = InputUtil.readString();
+
+                    System.out.print("Senha:");
+                    String senha = InputUtil.readString();
+
+                    Conta conta = AUTH_SERVICE.createAccount(nome, email, senha);
+                    menuBank(conta);
+
+                } catch (UserFoundedException | ErrorCreatingAccountException e) {
+                    System.out.println(e.getMessage());
+                } catch (Exception e) {
+                    System.out.println("unexpected error:" + e.getMessage());
+                }
+                menu();
                 break;
             default:
+                System.out.println("Invalid value");
                 menu();
                 break;
         }
@@ -34,11 +69,14 @@ public class BankEngine {
 
     public void menuBank(Conta conta) {
         byte menuOpt = 1;
-        while (menuOpt != 0) {
+        while (true) {
             InputUtil.printMenuBank();
             menuOpt = InputUtil.readByte();
+            InputUtil.breakLine();
 
             switch (menuOpt) {
+                case 0:
+                 System.exit(0);
                 case 1:
                     //Deposito
                     DEPOSIT_SERVICE.depositar(conta);
@@ -73,7 +111,7 @@ public class BankEngine {
                     break;
                 default:
                     System.out.println("invalid option");
-                    InputUtil.breakLine();
+                    menuBank(conta);
                     break;
             }
         }

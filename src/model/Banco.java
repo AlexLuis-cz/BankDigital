@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Banco {
-    private final ArrayList<Conta> contas = new ArrayList<Conta>();
+    private static final ArrayList<Conta> contas = new ArrayList<Conta>();
     private static final BankEngine bankEngine = new BankEngine();
 
     public Banco() {

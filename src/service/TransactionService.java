@@ -12,7 +12,8 @@ public class TransactionService implements Payments {
     public void creatKey(Conta conta) {
         InputUtil.breakLine();
 
-        String newKey = InputUtil.readNome("Nova chave de transação:");
+        System.out.println("Nova chave de transação:");
+        String newKey = InputUtil.readString();
         conta.setChaveTransacao(newKey);
 
         bankEngine.menuBank(conta);
@@ -23,7 +24,9 @@ public class TransactionService implements Payments {
         Banco BANCO = AuthService.getBANCO();
 
         InputUtil.breakLine();
-        String chaveDestinatario = InputUtil.readNome("Digite a chave pix:");
+
+        System.out.println("Digite a chave pix:");
+        String chaveDestinatario = InputUtil.readString();
 
         for (Conta destinatario : BANCO.getContas()) {
             if (BANCO.getContas().isEmpty()) return;

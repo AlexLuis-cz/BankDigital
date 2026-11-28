@@ -1,47 +1,48 @@
 package service;
 
 import engine.BankEngine;
+import exceptions.UserFoundedException;
 import model.Banco;
 import model.Conta;
-import model.ContaCorrente;
-import util.InputUtil;
+import repository.UserRepository;
 
-public class AuthService {
+public class AuthService implements UserRepository {
     private static final BankEngine BANK_ENGINE = new BankEngine();
     private static final Banco BANCO = new Banco();
 
-    public void criarConta() {
-        BankEngine engine = new BankEngine();
-        String nome = InputUtil.readNome("Nome:");
-        String email = InputUtil.readNome("Email:");
-        String senha = InputUtil.readSenha("Senha:");
+    @Override
+    public Conta createAccount(String nome, String email, String senha) {
+        if(BANCO.getContas().isEmpty()){
+            Conta conta = new Conta(nome,email,senha);
+            BANCO.setContas(conta);
+            return conta;
+        }
 
-
-        Conta conta = new Conta(nome, email, senha);
-        ContaCorrente contaCorrente = new ContaCorrente(conta);
-        conta.setContaCorrente(contaCorrente);
-
-        BANCO.setContas(conta);
-        engine.menuBank(conta);
-    }
-
-    public void loginRequest() {
-        String email = InputUtil.readNome("Email:");
-        String senha = InputUtil.readSenha("Senha:");
-
-        for (Conta value : BANCO.getContas()) {
-            if (BANCO.getContas().isEmpty()) {
-                System.out.println("Usuario ou senha incorretos");
-                BANK_ENGINE.menu();
-            }
-
-            assert value != null;
-            if (email.equals(value.getEmail()) && senha.equals(value.getSenha())) {
-                System.out.println("login feito com sucesso");
-                BANK_ENGINE.menuBank(value);
-                break;
+        for (int i = 0; i < BANCO.getContas().size(); i++) {
+            if(BANCO.getContas().get(i).getEmail().equals(email)){
+                throw new UserFoundedException("email is have create");
             }
         }
+
+        Conta conta = new Conta(nome,email,senha);
+        BANCO.setContas(conta);
+        return conta;
+    }
+
+    @Override
+    public Conta loginRequest(String email, String senha) {
+        if (BANCO.getContas().isEmpty()){
+            throw new UserFoundedException("This email already exists");
+        }
+
+        for (Conta value : BANCO.getContas()){
+
+            if (value.getEmail().equals(email) && value.getSenha().equals(senha)){
+                return value;
+            }
+        }
+
+        throw new UserFoundedException("This email already exists");
     }
 
     public static Banco getBANCO() {

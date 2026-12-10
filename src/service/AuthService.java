@@ -1,51 +1,69 @@
 package service;
 
-import engine.BankEngine;
-import exceptions.UserFoundedException;
-import model.Banco;
-import model.Conta;
+import exceptions.ErrorCreatingAccountException;
+import exceptions.UserAccountException;
+import model.Account;
+import model.Bank;
 import repository.UserRepository;
 
 public class AuthService implements UserRepository {
-    private static final BankEngine BANK_ENGINE = new BankEngine();
-    private static final Banco BANCO = new Banco();
+    private static final Bank BANK = new Bank();
 
     @Override
-    public Conta createAccount(String nome, String email, String senha) {
-        if(BANCO.getContas().isEmpty()){
-            Conta conta = new Conta(nome,email,senha);
-            BANCO.setContas(conta);
-            return conta;
+    public Account createAccount(String name, String email, String password) {
+        if (BANK.getAccounts().isEmpty()) {
+            Account account = new Account(name, email, password);
+            BANK.addAccount(account);
+            return account;
         }
 
-        for (int i = 0; i < BANCO.getContas().size(); i++) {
-            if(BANCO.getContas().get(i).getEmail().equals(email)){
-                throw new UserFoundedException("email is have create");
+        for (int i = 0; i < BANK.getAccounts().size(); i++) {
+            if (BANK.getAccounts().get(i).getEmail().equals(email)) {
+                throw new UserAccountException("An account with this email already exists.");
             }
         }
 
-        Conta conta = new Conta(nome,email,senha);
-        BANCO.setContas(conta);
-        return conta;
+        verifyEmail(email);
+        verifyPassword(password);
+
+        Account account = new Account(name, email, password);
+        BANK.addAccount(account);
+        return account;
     }
 
     @Override
-    public Conta loginRequest(String email, String senha) {
-        if (BANCO.getContas().isEmpty()){
-            throw new UserFoundedException("This email already exists");
+    public Account logIn(String email, String password) {
+        if (BANK.getAccounts().isEmpty()) {
+            throw new UserAccountException("Invalid email or password.");
         }
 
-        for (Conta value : BANCO.getContas()){
-
-            if (value.getEmail().equals(email) && value.getSenha().equals(senha)){
-                return value;
+        for (Account account : BANK.getAccounts()) {
+            if (account.getEmail().equals(email) && account.getPassword().equals(password)) {
+                return account;
             }
         }
 
-        throw new UserFoundedException("This email already exists");
+        throw new UserAccountException("Invalid email or password.");
     }
 
-    public static Banco getBANCO() {
-        return BANCO;
+    private static void verifyEmail(String email) {
+        String emailPattern = "([a-zA-Z0-9]+)@([a-z]{2,13}+)(\\.[a-z]+)+";
+
+        if (email.matches(emailPattern)) {
+            return;
+        }
+        throw new ErrorCreatingAccountException("Enter a valid email address.");
+    }
+
+    private static void verifyPassword(String password) {
+        byte minimumPasswordLength = 8;
+
+        if (password.length() < minimumPasswordLength) {
+            throw new ErrorCreatingAccountException("The password must be at least 8 characters long.");
+        }
+    }
+
+    public static Bank getBank() {
+        return BANK;
     }
 }

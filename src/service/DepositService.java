@@ -1,20 +1,19 @@
 package service;
 
-import model.Conta;
+import model.Account;
 import util.InputUtil;
 
 public class DepositService {
-    public void depositar(Conta conta) {
+    public void deposit(Account account) {
+        double amount = InputUtil.readDouble("Deposit amount: ");
 
-        double deposito = InputUtil.readValorDeposito("Valor de Deposito:");
-
-        if (deposito <= 0) {
-            System.out.println("Valor de deposito invalido");
-            depositar(conta);
+        if (amount <= 0) {
+            System.out.println("Invalid deposit amount.");
+            deposit(account);
         }
 
-        System.out.printf("Valor depositado:%.2f\n", deposito);
-        conta.setDeposito(deposito);
-        conta.setExtrato(deposito);
+        System.out.printf("Deposited amount: %.2f%n", amount);
+        account.increaseBalance(amount);
+        account.recordDeposit(amount);
     }
 }

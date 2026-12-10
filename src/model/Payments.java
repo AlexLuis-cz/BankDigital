@@ -1,11 +1,11 @@
 package model;
 
 public interface Payments {
-    default void transfer(Conta conta) {
+    default void transfer(Account account) {
 
     }
 
-    default void lootMoney(Conta conta) {
+    default void withdraw(Account account) {
 
     }
 }

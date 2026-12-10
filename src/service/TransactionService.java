@@ -1,53 +1,51 @@
 package service;
 
 import engine.BankEngine;
-import model.Banco;
-import model.Conta;
+import model.Account;
+import model.Bank;
 import model.Payments;
 import util.InputUtil;
 
 public class TransactionService implements Payments {
-    private final static BankEngine bankEngine = new BankEngine();
+    private static final BankEngine BANK_ENGINE = new BankEngine();
 
-    public void creatKey(Conta conta) {
-        InputUtil.breakLine();
+    public void createTransferKey(Account account) {
+        InputUtil.consumeLineRemainder();
 
-        System.out.println("Nova chave de transação:");
+        System.out.println("New transfer key:");
         String newKey = InputUtil.readString();
-        conta.setChaveTransacao(newKey);
+        account.setTransferKey(newKey);
 
-        bankEngine.menuBank(conta);
+        BANK_ENGINE.showBankingMenu(account);
     }
 
     @Override
-    public void transfer(Conta conta) {
-        Banco BANCO = AuthService.getBANCO();
+    public void transfer(Account account) {
+        Bank bank = AuthService.getBank();
 
-        InputUtil.breakLine();
+        System.out.print("Recipient Pix key: ");
+        String recipientKey = InputUtil.readString();
 
-        System.out.println("Digite a chave pix:");
-        String chaveDestinatario = InputUtil.readString();
+        for (Account recipient : bank.getAccounts()) {
+            if (bank.getAccounts().isEmpty()) return;
 
-        for (Conta destinatario : BANCO.getContas()) {
-            if (BANCO.getContas().isEmpty()) return;
+            if (recipientKey.equals(recipient.getTransferKey())) {
+                double amount = InputUtil.readDouble("Transfer amount: ");
 
-            if (chaveDestinatario.equals(destinatario.getChaveTransacao())) {
-                double valor = InputUtil.readValorTransfer("valor transferencia:");
-
-                //caso o valor digitado seja negativo ou 0
-                if (valor <= 0) {
-                    System.out.println("Valor invalido");
-                    transfer(conta);
+                // Reject zero or negative amounts.
+                if (amount <= 0) {
+                    System.out.println("Invalid amount.");
+                    transfer(account);
                 }
 
-                if (conta.getSaldo() >= valor || conta.getChequeContaCorrente() >= valor) {
-                    conta.setSaldo(conta.getSaldo() - valor);
-                    destinatario.setSaldo(destinatario.getSaldo() + valor);
-                    bankEngine.menuBank(conta);
+                if (account.getBalance() >= amount || account.getCheckingOverdraftLimit() >= amount) {
+                    account.setBalance(account.getBalance() - amount);
+                    recipient.setBalance(recipient.getBalance() + amount);
+                    BANK_ENGINE.showBankingMenu(account);
                 }
             }
         }
-        System.out.println("Usuario não encontrado");
-        bankEngine.menuBank(conta);
+        System.out.println("Recipient not found.");
+        BANK_ENGINE.showBankingMenu(account);
     }
 }

@@ -1,10 +1,10 @@
 package repository;
 
-import model.Conta;
+import model.Account;
 
 public interface UserRepository {
 
-    Conta createAccount(String nome, String email, String senha);
+    Account createAccount(String name, String email, String password);
 
-    Conta loginRequest(String email, String senha);
+    Account logIn(String email, String password);
 }

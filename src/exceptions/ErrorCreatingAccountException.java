@@ -1,6 +1,6 @@
 package exceptions;
 
-public class ErrorCreatingAccountException extends RuntimeException{
+public class ErrorCreatingAccountException extends RuntimeException {
     public ErrorCreatingAccountException() {
     }
 

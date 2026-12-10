@@ -1,23 +1,23 @@
 package model;
 
 public enum AccountType {
-    INDIVIDUAL_ACCOUNT("Pessoa fisica", 1),
-    LEGAl_PERSON("Pessoa juridica", 2);
+    INDIVIDUAL_ACCOUNT("Individual", 1),
+    LEGAL_ENTITY_ACCOUNT("Legal entity", 2);
 
-    private final String TYPE_ACCOUNT;
-    private final int TYPE_NUMBER;
+    private final String displayName;
+    private final int typeNumber;
 
 
-    AccountType(String TYPE_ACCOUNT, int TYPE_NUMBER) {
-        this.TYPE_ACCOUNT = TYPE_ACCOUNT;
-        this.TYPE_NUMBER = TYPE_NUMBER;
+    AccountType(String displayName, int typeNumber) {
+        this.displayName = displayName;
+        this.typeNumber = typeNumber;
     }
 
     public int getTypeNumber() {
-        return TYPE_NUMBER;
+        return typeNumber;
     }
 
-    public String getTipoDaConta() {
-        return this.TYPE_ACCOUNT;
+    public String getDisplayName() {
+        return this.displayName;
     }
 }
